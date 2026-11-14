@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finanças NL</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #F5F5F8;
+    --surface: #FFFFFF;
+    --surface-2: #FAFAFC;
+    --border: #E7E7EE;
+    --border-subtle: #F0F0F5;
+    --text: #15141F;
+    --text-muted: #6B6A7B;
+    --text-faint: #A3A2B3;
+    --accent: #6C47FF;
+    --accent-soft: #EFEBFF;
+    --pos: #15803D;
+    --pos-soft: #E8F6EE;
+    --neg: #D92D20;
+    --neg-soft: #FDECEA;
+    --warn: #B45309;
+    --warn-soft: #FEF3E2;
+    --chart-line: #6C47FF;
+    --chart-ref: #8F8EA0;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 3px rgba(21,20,31,.05), 0 1px 2px rgba(21,20,31,.03);
+    --shadow-lg: 0 12px 40px rgba(21,20,31,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111018; --surface: #1A1923; --surface-2: #1F1E29; --border: #2C2B38; --border-subtle: #24232F;
+      --text: #EDECF4; --text-muted: #A09FB2; --text-faint: #6A6979;
+      --accent: #8D72FF; --accent-soft: #2A2445;
+      --pos: #4ADE80; --pos-soft: #16291E; --neg: #F87171; --neg-soft: #301A1A; --warn: #FBBF24; --warn-soft: #2E2615;
+      --chart-line: #9C85FF; --chart-ref: #7D7C8E;
+      --shadow: 0 1px 2px rgba(0,0,0,.3); --shadow-lg: 0 12px 40px rgba(0,0,0,.5);
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; cursor: pointer; }
+  input, select { font: inherit; color: var(--text); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+  aside { width: 248px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 28px; }
+  .logo { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 17px; }
+  .brand-name { font-weight: 700; font-size: 18px; letter-spacing: -.2px; }
+  .brand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .menu-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--text-muted); padding: 0 12px 8px; }
+  .nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; background: none; border-radius: 12px; color: var(--text-muted); font-size: 15px; font-weight: 500; text-align: left; margin-bottom: 4px; }
+  .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+  .nav-btn.active { background: var(--accent); color: #fff; }
+  .aside-foot { margin-top: auto; }
+  .rate-mini { margin: 0 4px 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-subtle); }
+  .rate-mini .lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: .05em; }
+  .rate-mini .val { font-size: 18px; font-weight: 700; margin-top: 3px; }
+  .rate-mini .src { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+
+  main { flex: 1; padding: 32px 36px 60px; min-width: 0; max-width: 1340px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .page-title { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+  .page-sub { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+
+  .cycle-nav { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 6px 8px; box-shadow: var(--shadow); }
+  .cycle-nav button { border: 0; background: none; width: 30px; height: 30px; border-radius: 50%; color: var(--text-muted); font-size: 16px; }
+  .cycle-nav button:hover { background: var(--surface-2); color: var(--text); }
+  .cycle-label { text-align: center; min-width: 150px; }
+  .cycle-label b { display: block; font-size: 14.5px; }
+  .cycle-label span { font-size: 11.5px; color: var(--text-muted); }
+
+  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.07); background: var(--accent); }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+  .btn-ghost { border-color: transparent; background: none; color: var(--text-muted); }
+  .btn-danger { color: var(--neg); }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .cards.four { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); min-width: 0; }
+  .card-label { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; color: var(--text-muted); text-transform: uppercase; }
+  .card-value { font-size: 28px; font-weight: 700; margin-top: 8px; letter-spacing: -.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-foot { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+  .pos { color: var(--pos); } .neg { color: var(--neg); } .muted { color: var(--text-muted); } .faint { color: var(--text-faint); }
+
+  .strip { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 7px 14px; font-size: 13px; color: var(--text-muted); }
+  .pill b { color: var(--text); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 22px 12px; flex-wrap: wrap; }
+  .panel-title { font-size: 15px; font-weight: 700; }
+  .panel-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+  .panel-body { padding: 4px 22px 20px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 11px; font-weight: 600; letter-spacing: .07em; color: var(--text-muted); text-transform: uppercase; text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .r { text-align: right; } .c { text-align: center; }
+  .tbl-wrap { padding: 0 12px 6px; overflow-x: auto; }
+
+  /* Mensal table */
+  .day-row { cursor: pointer; }
+  .day-row:hover td { background: var(--surface-2); }
+  .day-row.today td { background: var(--accent-soft); }
+  .day-row.past-sep td { border-top: 2px solid var(--border); }
+  .day-num { font-weight: 600; font-size: 15px; }
+  .day-wd { font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: .06em; margin-top: 2px; }
+  .dash { color: var(--text-faint); }
+  .items { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .item { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 3px 9px; border-radius: 7px; max-width: 100%; border: 1px solid transparent; }
+  .item:hover { border-color: var(--border); }
+  .item .desc { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
+  .item.in { background: var(--pos-soft); } .item.in .amt { color: var(--pos); font-weight: 600; }
+  .item.out { background: var(--neg-soft); } .item.out .amt { color: var(--neg); font-weight: 600; }
+  .tag { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); background: var(--surface); border-radius: 5px; padding: 1px 5px; }
+  .saldo { font-weight: 600; white-space: nowrap; }
+
+  /* Lists */
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: .03em; }
+  .b-eur { background: var(--accent-soft); color: var(--accent); }
+  .b-brl { background: var(--warn-soft); color: var(--warn); }
+  .b-off { background: var(--border-subtle); color: var(--text-faint); }
+  .progress { height: 6px; background: var(--border-subtle); border-radius: 99px; overflow: hidden; min-width: 90px; }
+  .progress > div { height: 100%; background: var(--accent); border-radius: 99px; }
+  .row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+  .empty { padding: 26px 22px 30px; color: var(--text-muted); text-align: center; font-size: 13.5px; line-height: 1.6; }
+
+  /* Câmbio */
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  .hero { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  .hero-val { font-size: 40px; font-weight: 750; letter-spacing: -1px; }
+  .zone { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; font-weight: 700; font-size: 12.5px; margin-bottom: 8px; }
+  .zone.green { background: var(--pos-soft); color: var(--pos); }
+  .zone.yellow { background: var(--warn-soft); color: var(--warn); }
+  .zone.red { background: var(--neg-soft); color: var(--neg); }
+  .zone.none { background: var(--border-subtle); color: var(--text-muted); }
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
+  .kv:last-child { border-bottom: 0; }
+  .kv .k { color: var(--text-muted); }
+  .kv .v { font-weight: 600; text-align: right; }
+  .kv.total { border-top: 1px solid var(--border); border-bottom: 0; margin-top: 2px; padding-top: 11px; }
+  .kv.total .k { color: var(--text); font-weight: 600; }
+  .reco { border-radius: 12px; padding: 16px 18px; line-height: 1.55; font-size: 13.5px; }
+  .reco.green { background: var(--pos-soft); } .reco.yellow { background: var(--warn-soft); } .reco.red { background: var(--neg-soft); } .reco.none { background: var(--surface-2); }
+  .reco h4 { font-size: 14px; margin-bottom: 6px; }
+  .reco ul { padding-left: 18px; margin-top: 6px; }
+  .reco li { margin: 3px 0; }
+  .bigbar { height: 10px; background: var(--border-subtle); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
+  .bigbar > div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+  .chart-box { position: relative; padding: 0 22px 16px; }
+  .chart-box svg { display: block; width: 100%; overflow: visible; }
+  .tooltip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 7px 10px; border-radius: 8px; white-space: nowrap; opacity: 0; transform: translate(-50%, -110%); transition: opacity .1s; box-shadow: var(--shadow-lg); }
+  .range-btns { display: inline-flex; gap: 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+  .range-btns button { border: 0; background: none; padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .range-btns button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .ok-chip { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .ok-chip.y { background: var(--pos-soft); color: var(--pos); }
+  .ok-chip.n { background: var(--neg-soft); color: var(--neg); }
+  .ok-chip.w { background: var(--warn-soft); color: var(--warn); }
+  details.howto { margin-top: 4px; }
+  details.howto summary { cursor: pointer; font-weight: 600; font-size: 13.5px; padding: 6px 0; }
+  details.howto ol { padding-left: 20px; color: var(--text-muted); line-height: 1.65; font-size: 13.5px; }
+
+  /* Modal */
+  .overlay { position: fixed; inset: 0; background: rgba(15,14,25,.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+  .overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: 18px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+  .modal-head { padding: 20px 22px 6px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h3 { font-size: 17px; }
+  .modal-body { padding: 10px 22px 6px; }
+  .modal-foot { padding: 14px 22px 20px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .modal-foot .spacer { flex: 1; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+  .field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); font-size: 14px; }
+  .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .field .hint { font-size: 11.5px; color: var(--text-faint); margin-top: 4px; line-height: 1.45; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 4px; margin-bottom: 14px; }
+  .seg button { border: 0; background: none; padding: 8px; border-radius: 8px; font-weight: 600; color: var(--text-muted); }
+  .seg button.on-in { background: var(--pos-soft); color: var(--pos); }
+  .seg button.on-out { background: var(--neg-soft); color: var(--neg); }
+  .section-title { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); margin: 18px 0 10px; }
+
+  .m-only { display: none; }
+  .fab { display: none; }
+  .mobile-nav { display: none; }
+
+  @media (max-width: 1080px) {
+    .cards.four { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    aside { display: none; }
+    main { padding: 18px 16px 110px; }
+    .cards, .cards.four { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cards > .card:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+    .card { padding: 14px 16px; }
+    .card-value { font-size: 20px; }
+    .hero-val { font-size: 32px; }
+    th, td { padding: 10px 6px; }
+    .tbl-wrap { padding: 0 6px 4px; }
+    .item .desc { max-width: 110px; }
+    .panel-head, .panel-body { padding-left: 16px; padding-right: 16px; }
+    .chart-box { padding: 0 12px 12px; }
+    .hide-sm, .d-only, .d-only-i { display: none; }
+    .m-only { display: table-cell; }
+    .m-only .items + .items { margin-top: 4px; }
+    .item .desc { max-width: 78px; }
+    .item { font-size: 11.5px; padding: 2px 6px; gap: 4px; }
+    .item .tag { font-size: 9.5px; }
+    td:last-child, th:last-child { padding-left: 4px; }
+    th:first-child, td:first-child { width: 46px !important; }
+    th:last-child { width: auto !important; }
+    .saldo { font-size: 13px; }
+    .topbar .btn-primary { display: none; }
+    .fab { display: grid; place-items: center; position: fixed; right: 18px; bottom: 84px; width: 54px; height: 54px; border-radius: 50%; background: var(--accent); color: #fff; border: 0; font-size: 26px; box-shadow: var(--shadow-lg); z-index: 90; }
+    .mobile-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); z-index: 100; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+    .mobile-nav button { flex: 1; border: 0; background: none; color: var(--text-muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; }
+    .mobile-nav button svg { width: 20px; height: 20px; }
+    .mobile-nav button.active { color: var(--accent); }
+    .overlay { align-items: flex-end; padding: 0; }
+    .modal { border-radius: 20px 20px 0 0; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">€</div>
+      <div><div class="brand-name">Finanças NL</div><div class="brand-sub">Holanda · EUR</div></div>
+    </div>
+    <div class="menu-label">MENU</div>
+    <nav id="sideNav"></nav>
+    <div class="aside-foot">
+      <div class="rate-mini" id="rateMini"></div>
+      <button class="nav-btn" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ───────── MENSAL ───────── -->
+    <section class="view" id="view-mensal">
+      <div class="topbar">
+        <div class="cycle-nav">
+          <button onclick="shiftCycle(-1)" aria-label="Ciclo anterior">‹</button>
+          <div class="cycle-label"><b id="cycleLabel"></b><span id="cycleSub"></span></div>
+          <button onclick="shiftCycle(1)" aria-label="Próximo ciclo">›</button>
+        </div>
+        <button class="btn btn-primary" onclick="openEntry()">+ Lançamento</button>
+      </div>
+      <div class="cards" id="mensalCards"></div>
+      <div class="strip" id="mensalStrip"></div>
+      <div class="panel">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th style="width:90px">Dia</th><th class="r d-only">Entrada</th><th class="r d-only">Saída</th><th class="r m-only">Movimentos</th><th class="r" style="width:150px">Saldo<span class="d-only-i"> acumulado</span></th></tr></thead>
+            <tbody id="mensalBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── FIXOS & PARCELAS ───────── -->
+    <section class="view" id="view-fixos">
+      <div class="topbar">
+        <div><div class="page-title">Fixos & Parcelas</div><div class="page-sub">O que já está comprometido todo mês — em euro e em real</div></div>
+      </div>
+      <div class="cards four" id="fixosCards"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Gastos fixos</div><div class="panel-sub">Aluguel, seguro saúde, telefone, assinaturas… Lançados automaticamente no Mensal.</div></div>
+          <button class="btn btn-sm btn-primary" onclick="openFixed()">+ Gasto fixo</button>
+        </div>
+        <div class="tbl-wrap" id="fixedTable"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Parcelas</div><div class="panel-sub">Compras parceladas — no cartão brasileiro (R$) ou aqui (€).</div></div>
+          <button class="btn btn-sm btn-primary" onclick="openInst()">+ Parcela</button>
+        </div>
+        <div class="tbl-wrap" id="instTable"></div>
+      </div>
+    </section>
+
+    <!-- ───────── CÂMBIO ───────── -->
+    <section class="view" id="view-cambio">
+      <div class="topbar">
+        <div><div class="page-title">Câmbio & Planejamento</div><div class="page-sub">Quanto converter, quando converter e quanto aguenta se o euro subir</div></div>
+        <button class="btn btn-primary" onclick="openConv()">+ Conversão Wise</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">EUR → BRL hoje</div><div class="panel-sub" id="rateSrc"></div></div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm" onclick="setManualRate()">Taxa manual</button>
+              <button class="btn btn-sm" onclick="fetchRates(true)">Atualizar</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="hero"><div class="hero-val num" id="rateHero">—</div><div id="zoneBadge"></div></div>
+            <div class="muted" style="font-size:13px;margin-top:4px" id="rateCompare"></div>
+            <div style="margin-top:16px" id="recoBox"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Plano do mês</div><div class="panel-sub">Do salário em R$ até o orçamento em €</div></div></div>
+          <div class="panel-body" id="planBox"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">EUR/BRL no período</div><div class="panel-sub">Linha tracejada = sua taxa de planejamento · pontos = suas conversões (taxa efetiva)</div></div>
+          <div class="range-btns" id="rangeBtns"></div>
+        </div>
+        <div class="chart-box" id="chartBox"><svg id="chart" height="230"></svg><div class="tooltip" id="tooltip"></div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Teste de estresse</div><div class="panel-sub">E se o euro subir? Orçamento do mês vs. o que sobra do salário</div></div></div>
+          <div class="tbl-wrap" id="stressTable"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Colchão em euro</div><div class="panel-sub">Reserva na Wise que permite não converter quando o câmbio está ruim</div></div></div>
+          <div class="panel-body" id="cushionBox"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Conversões</div><div class="panel-sub">Cada conversão entra como receita em € no Mensal. Taxa efetiva = R$ enviados ÷ € recebidos (já inclui tarifa Wise e IOF).</div></div>
+        </div>
+        <div class="tbl-wrap" id="convTable"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button class="fab" onclick="fabAction()" aria-label="Adicionar">+</button>
+<nav class="mobile-nav" id="mobileNav"></nav>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+/* ═════════════ Storage ═════════════ */
+const KEY = 'financas_nl_v1';
+const today = new Date(); today.setHours(0,0,0,0);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const ym = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const dim = (y,m) => new Date(y, m+1, 0).getDate();
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const addMonthsYM = (s,n) => { const [y,m] = s.split('-').map(Number); const d = new Date(y, m-1+n, 1); return ym(d); };
+const uid = () => Math.random().toString(36).slice(2,10);
+
+function defaults() {
+  return {
+    settings: { cycleStart: 1, salaryBRL: 0, salaryDay: 5, planRate: 0, cushionMonths: 2, variableEUR: 600, initialBalance: 0, initialDate: ymd(new Date(today.getFullYear(), today.getMonth(), 1)) },
+    entries: [], fixed: [], installments: [], conversions: [], overrides: {},
+    rate: { value: 0, date: '', source: '', manual: false }, history: { fetched: '', rates: {} }
+  };
+}
+let data;
+try { data = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)) || {}); data.settings = Object.assign(defaults().settings, data.settings); }
+catch { data = defaults(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };
+
+/* ═════════════ Format ═════════════ */
+const fEUR = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'EUR' });
+const fBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const eur = v => fEUR.format(v || 0);
+const brl = v => fBRL.format(v || 0);
+const money = (v, cur) => cur === 'BRL' ? brl(v) : eur(v);
+const rate4 = v => v ? v.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : '—';
+const pct = v => (v >= 0 ? '+' : '') + (v*100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DIAS = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+const dShort = d => `${pad(d.getDate())}/${MESES[d.getMonth()]}`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const numIn = v => { const n = parseFloat(String(v).replace(/\./g,'').replace(',','.')); return isNaN(n) ? 0 : n; };
+const numVal = v => { if (typeof v === 'number') return v; const s = String(v).trim(); return s.includes(',') ? numIn(s) : (parseFloat(s) || 0); };
+
+const CATS = ['Moradia','Mercado','Transporte','Saúde','Restaurantes','Lazer','Assinaturas','Compras','Educação','Viagem','Contas','Outros'];
+
+/* ═════════════ Domain ═════════════ */
+function cycleRange(offset = 0) {
+  const s = Math.min(28, Math.max(1, data.settings.cycleStart|0));
+  let y = today.getFullYear(), m = today.getMonth();
+  if (today.getDate() < s) m -= 1;
+  const start = new Date(y, m + offset, s);
+  const end = addDays(new Date(start.getFullYear(), start.getMonth() + 1, s), -1);
+  return { start, end };
+}
+
+// All scheduled/recorded events in [startStr, endStr], each with currency
+function events(startStr, endStr) {
+  const out = [];
+  const inR = s => s >= startStr && s <= endStr;
+  data.entries.forEach(e => { if (inR(e.date)) out.push({ date: e.date, type: e.type, amount: +e.amount, desc: e.desc, cat: e.cat, kind: 'entry', ref: e.id, cur: 'EUR' }); });
+  data.conversions.forEach(c => { if (inR(c.date)) out.push({ date: c.date, type: 'in', amount: +c.eur, desc: 'Conversão Wise', kind: 'conv', ref: c.id, cur: 'EUR', tag: 'Wise' }); });
+  const months = []; let cur = startStr.slice(0,7); const last = endStr.slice(0,7);
+  while (cur <= last) { months.push(cur); cur = addMonthsYM(cur, 1); }
+  data.fixed.forEach(f => {
+    if (!f.active) return;
+    months.forEach(mo => {
+      if (f.since && mo < f.since) return;
+      const [y,m] = mo.split('-').map(Number);
+      const date = `${mo}-${pad(Math.min(f.day, dim(y, m-1)))}`;
+      if (!inR(date)) return;
+      const ov = data.overrides[`${f.id}|${mo}`];
+      const amount = ov !== undefined ? +ov : +f.amount;
+      if (amount <= 0) return;
+      out.push({ date, type: 'out', amount, desc: f.name, cat: f.cat, kind: 'fixed', ref: f.id, month: mo, cur: f.cur, tag: ov !== undefined ? 'ajustado' : 'fixo' });
+    });
+  });
+  data.installments.forEach(p => {
+    for (let n = 0; n < p.total; n++) {
+      const mo = addMonthsYM(p.startMonth, n);
+      const [y,m] = mo.split('-').map(Number);
+      const date = `${mo}-${pad(Math.min(p.day, dim(y, m-1)))}`;
+      if (!inR(date)) continue;
+      out.push({ date, type: 'out', amount: +p.amount, desc: p.name, cat: p.cat, kind: 'inst', ref: p.id, cur: p.cur, tag: `${n+1}/${p.total}` });
+    }
+  });
+  return out.sort((a,b) => a.date.localeCompare(b.date));
+}
+const totalOf = (evs, type, cur='EUR') => evs.filter(e => e.cur === cur && e.type === type).reduce((s,e) => s + e.amount, 0);
+
+// EUR balance at the start of a date (events strictly before it, from initialDate on)
+function balanceAt(dateStr) {
+  const s = data.settings;
+  if (dateStr <= s.initialDate) return +s.initialBalance || 0;
+  const evs = events(s.initialDate, ymd(addDays(parse(dateStr), -1)));
+  return (+s.initialBalance || 0) + totalOf(evs, 'in') - totalOf(evs, 'out');
+}
+const balanceToday = () => balanceAt(ymd(addDays(today, 1)));
+
+// Monthly committed costs (current calendar month view of fixed + active installments)
+function monthlyCommitments(monthStr = ym(today)) {
+  const r = { eurFixed: 0, brlFixed: 0, eurInst: 0, brlInst: 0 };
+  data.fixed.forEach(f => {
+    if (!f.active || (f.since && monthStr < f.since)) return;
+    const ov = data.overrides[`${f.id}|${monthStr}`];
+    const a = ov !== undefined ? +ov : +f.amount;
+    if (f.cur === 'BRL') r.brlFixed += a; else r.eurFixed += a;
+  });
+  data.installments.forEach(p => {
+    const end = addMonthsYM(p.startMonth, p.total - 1);
+    if (monthStr < p.startMonth || monthStr > end) return;
+    if (p.cur === 'BRL') r.brlInst += +p.amount; else r.eurInst += +p.amount;
+  });
+  r.eur = r.eurFixed + r.eurInst; r.brl = r.brlFixed + r.brlInst;
+  return r;
+}
+
+function plan() {
+  const s = data.settings, c = monthlyCommitments();
+  const rate = data.rate.value || 0;
+  const essentialEUR = c.eur;
+  const budgetEUR = c.eur + (+s.variableEUR || 0);
+  const availBRL = (+s.salaryBRL || 0) - c.brl;
+  const needBRL = budgetEUR * rate;
+  const breakEven = budgetEUR > 0 ? availBRL / budgetEUR : 0;
+  const cushionTarget = essentialEUR * (+s.cushionMonths || 0);
+  const balance = balanceToday();
+  let zone = 'none';
+  if (rate && s.planRate) zone = rate <= s.planRate ? 'green' : rate <= s.planRate * 1.05 ? 'yellow' : 'red';
+  return { c, rate, essentialEUR, budgetEUR, availBRL, needBRL, breakEven, cushionTarget, balance, zone, planRate: +s.planRate || 0 };
+}
+
+/* ═════════════ Navigation ═════════════ */
+const ICONS = {
+  mensal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>',
+  fixos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+  cambio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+};
+const VIEWS = [['mensal','Mensal'],['fixos','Fixos & Parcelas'],['cambio','Câmbio']];
+let view = 'mensal', cycleOffset = 0;
+try { view = localStorage.getItem(KEY+'_view') || 'mensal'; } catch {}
+function renderNav() {
+  document.getElementById('sideNav').innerHTML = VIEWS.map(([k,l]) => `<button class="nav-btn ${view===k?'active':''}" onclick="go('${k}')">${ICONS[k]}${l}</button>`).join('');
+  document.getElementById('mobileNav').innerHTML = VIEWS.map(([k,l]) => `<button class="${view===k?'active':''}" onclick="go('${k}')">${ICONS[k]}${l.split(' ')[0]}</button>`).join('') +
+    `<button onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes</button>`;
+}
+function go(k) { view = k; try { localStorage.setItem(KEY+'_view', k); } catch {} render(); window.scrollTo(0,0); }
+function fabAction() { view === 'cambio' ? openConv() : view === 'fixos' ? openFixed() : openEntry(); }
+function shiftCycle(n) { cycleOffset += n; renderMensal(); }
+
+function render() {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+  renderNav(); renderRateMini();
+  if (view === 'mensal') renderMensal();
+  if (view === 'fixos') renderFixos();
+  if (view === 'cambio') renderCambio();
+}
+
+function renderRateMini() {
+  const r = data.rate;
+  document.getElementById('rateMini').innerHTML = `<div class="lbl">1 EUR =</div><div class="val num">${r.value ? 'R$ ' + rate4(r.value) : '—'}</div><div class="src">${r.value ? (r.manual ? 'manual' : 'ref. BCE') + ' · ' + (r.date ? dShort(parse(r.date)) : '') : 'sem cotação'}</div>`;
+}
+
+/* ═════════════ Mensal ═════════════ */
+function renderMensal() {
+  const { start, end } = cycleRange(cycleOffset);
+  const sS = ymd(start), eS = ymd(end);
+  document.getElementById('cycleLabel').textContent = `${dShort(start)} – ${dShort(end)}`;
+  document.getElementById('cycleSub').textContent = cycleOffset === 0 ? 'Ciclo atual' : cycleOffset < 0 ? `${-cycleOffset} ciclo${cycleOffset<-1?'s':''} atrás` : `daqui a ${cycleOffset} ciclo${cycleOffset>1?'s':''}`;
+
+  const evs = events(sS, eS);
+  const inE = totalOf(evs,'in'), outE = totalOf(evs,'out');
+  const carry = balanceAt(sS);
+  const final = carry + inE - outE;
+  const brlOut = totalOf(evs,'out','BRL');
+
+  document.getElementById('mensalCards').innerHTML = `
+    <div class="card"><div class="card-label">Entradas do ciclo</div><div class="card-value pos num">${eur(inE)}</div><div class="card-foot">${evs.filter(e=>e.kind==='conv').length} conversão(ões) Wise</div></div>
+    <div class="card"><div class="card-label">Saídas do ciclo</div><div class="card-value neg num">${eur(outE)}</div><div class="card-foot">${eur(totalOf(evs.filter(e=>e.kind==='fixed'||e.kind==='inst'),'out'))} em fixos/parcelas</div></div>
+    <div class="card"><div class="card-label">Saldo final</div><div class="card-value ${final<0?'neg':'pos'} num">${eur(final)}</div><div class="card-foot">inclui ${eur(carry)} do ciclo anterior</div></div>`;
+
+  const p = plan();
+  document.getElementById('mensalStrip').innerHTML = `
+    <span class="pill"><span class="dot" style="background:var(--warn)"></span>Compromissos em R$ no ciclo: <b class="num">${brl(brlOut)}</b></span>
+    <span class="pill">1 € = <b class="num">${p.rate ? 'R$ ' + rate4(p.rate) : '—'}</b>${p.zone!=='none' ? ` <span class="zone ${p.zone}" style="margin:0;padding:2px 8px;font-size:11px">${{green:'bom',yellow:'atenção',red:'caro'}[p.zone]}</span>` : ''}</span>
+    ${data.settings.salaryBRL ? `<span class="pill">Orçamento variável: <b class="num">${eur(data.settings.variableEUR)}</b> · gasto: <b class="num">${eur(totalOf(evs.filter(e=>e.kind==='entry'),'out'))}</b></span>` : ''}`;
+
+  const byDay = {}; evs.forEach(e => { if (e.cur === 'EUR') (byDay[e.date] ||= []).push(e); });
+  const rows = []; let run = carry; const tStr = ymd(today);
+  for (let d = new Date(start); d <= end; d = addDays(d, 1)) {
+    const ds = ymd(d), list = byDay[ds] || [];
+    list.forEach(e => run += e.type === 'in' ? e.amount : -e.amount);
+    const cell = type => {
+      const l = list.filter(e => e.type === type);
+      if (!l.length) return '<span class="dash">—</span>';
+      return '<div class="items">' + l.map(e => `<span class="item ${type}" onclick="event.stopPropagation();clickItem('${e.kind}','${e.ref}','${e.month||''}')" title="${esc(e.desc)}${e.cat?' · '+esc(e.cat):''}"><span class="desc">${esc(e.desc)}</span>${e.tag?`<span class="tag">${esc(e.tag)}</span>`:''}<span class="amt num">${type==='in'?'+':'−'}${eur(e.amount)}</span></span>`).join('') + '</div>';
+    };
+    const firstOfMonth = d.getDate() === 1 && ds !== sS;
+    rows.push(`<tr class="day-row ${ds===tStr?'today':''} ${firstOfMonth?'past-sep':''}" onclick="openEntry(null,'${ds}')">
+      <td><div class="day-num">${pad(d.getDate())}</div><div class="day-wd">${DIAS[d.getDay()]}</div></td>
+      <td class="r d-only">${cell('in')}</td><td class="r d-only">${cell('out')}</td><td class="r m-only">${list.length ? cell('in').replace('<span class="dash">—</span>','') + cell('out').replace('<span class="dash">—</span>','') : '<span class="dash">—</span>'}</td>
+      <td class="r"><span class="saldo num ${run<0?'neg':''}">${eur(run)}</span></td></tr>`);
+  }
+  document.getElementById('mensalBody').innerHTML = rows.join('');
+}
+
+function clickItem(kind, ref, month) {
+  if (kind === 'entry') openEntry(ref);
+  else if (kind === 'conv') openConv(ref);
+  else if (kind === 'fixed') openOverride(ref, month);
+  else if (kind === 'inst') openInst(ref);
+}
+
+/* ═════════════ Fixos & Parcelas ═════════════ */
+function renderFixos() {
+  const c = monthlyCommitments();
+  const owed = data.installments.reduce((acc, p) => {
+    const paid = paidCount(p); const rem = (p.total - paid) * p.amount;
+    acc[p.cur] += rem; return acc;
+  }, { EUR: 0, BRL: 0 });
+  document.getElementById('fixosCards').innerHTML = `
+    <div class="card"><div class="card-label">Fixos em € / mês</div><div class="card-value num">${eur(c.eurFixed)}</div><div class="card-foot">${data.fixed.filter(f=>f.active&&f.cur==='EUR').length} itens ativos</div></div>
+    <div class="card"><div class="card-label">Fixos em R$ / mês</div><div class="card-value num">${brl(c.brlFixed)}</div><div class="card-foot">pagos direto do salário</div></div>
+    <div class="card"><div class="card-label">Parcelas neste mês</div><div class="card-value num" style="font-size:22px">${eur(c.eurInst)}<br><span style="font-size:17px">${brl(c.brlInst)}</span></div></div>
+    <div class="card"><div class="card-label">Saldo devedor</div><div class="card-value num" style="font-size:22px">${eur(owed.EUR)}<br><span style="font-size:17px">${brl(owed.BRL)}</span></div><div class="card-foot">parcelas restantes</div></div>`;
+
+  const fx = [...data.fixed].sort((a,b) => (b.active - a.active) || a.day - b.day);
+  document.getElementById('fixedTable').innerHTML = fx.length ? `<table>
+    <thead><tr><th>Nome</th><th class="c">Dia</th><th class="hide-sm">Categoria</th><th class="c">Moeda</th><th class="r">Valor</th><th></th></tr></thead><tbody>
+    ${fx.map(f => `<tr style="${f.active?'':'opacity:.5'}"><td><b>${esc(f.name)}</b>${f.active?'':' <span class="badge b-off">pausado</span>'}</td><td class="c num">${f.day}</td><td class="hide-sm muted">${esc(f.cat||'')}</td>
+      <td class="c"><span class="badge ${f.cur==='BRL'?'b-brl':'b-eur'}">${f.cur}</span></td><td class="r num"><b>${money(f.amount,f.cur)}</b></td>
+      <td><div class="row-actions"><button class="btn btn-sm btn-ghost" onclick="openFixed('${f.id}')">Editar</button></div></td></tr>`).join('')}
+    </tbody></table>` : `<div class="empty">Nenhum gasto fixo ainda.<br>Comece pelo aluguel, seguro saúde (zorgverzekering), telefone, internet, transporte…</div>`;
+
+  const ins = [...data.installments].sort((a,b) => (paidCount(a) >= a.total) - (paidCount(b) >= b.total) || a.name.localeCompare(b.name));
+  document.getElementById('instTable').innerHTML = ins.length ? `<table>
+    <thead><tr><th>Nome</th><th class="c">Moeda</th><th class="r">Parcela</th><th>Progresso</th><th class="hide-sm">Termina</th><th class="r hide-sm">Restante</th><th></th></tr></thead><tbody>
+    ${ins.map(p => { const paid = paidCount(p), done = paid >= p.total, endM = addMonthsYM(p.startMonth, p.total-1), [ey,em] = endM.split('-').map(Number);
+      return `<tr style="${done?'opacity:.5':''}"><td><b>${esc(p.name)}</b><div class="faint" style="font-size:12px">dia ${p.day}${p.cat?' · '+esc(p.cat):''}</div></td>
+      <td class="c"><span class="badge ${p.cur==='BRL'?'b-brl':'b-eur'}">${p.cur}</span></td><td class="r num"><b>${money(p.amount,p.cur)}</b></td>
+      <td><div class="num" style="font-size:12.5px;margin-bottom:4px">${paid}/${p.total}${done?' · quitado':''}</div><div class="progress"><div style="width:${paid/p.total*100}%"></div></div></td>
+      <td class="hide-sm muted">${MESES[em-1]}/${String(ey).slice(2)}</td><td class="r num hide-sm">${money((p.total-paid)*p.amount,p.cur)}</td>
+      <td><div class="row-actions"><button class="btn btn-sm btn-ghost" onclick="openInst('${p.id}')">Editar</button></div></td></tr>`; }).join('')}
+    </tbody></table>` : `<div class="empty">Nenhuma parcela cadastrada.<br>Inclua as parcelas que ficaram no cartão brasileiro — elas reduzem o quanto sobra para converter.</div>`;
+}
+function paidCount(p) {
+  // installments whose due date is today or earlier
+  let n = 0; const t = ymd(today);
+  for (let i = 0; i < p.total; i++) { const mo = addMonthsYM(p.startMonth, i), [y,m] = mo.split('-').map(Number); if (`${mo}-${pad(Math.min(p.day, dim(y,m-1)))}` <= t) n++; }
+  return n;
+}
+
+/* ═════════════ Câmbio ═════════════ */
+let chartRange = 180;
+function renderCambio() {
+  const p = plan(), s = data.settings, r = data.rate;
+  document.getElementById('rateHero').textContent = r.value ? 'R$ ' + rate4(r.value) : '—';
+  document.getElementById('rateSrc').textContent = r.value ? (r.manual ? 'Taxa informada manualmente' : 'Referência do Banco Central Europeu (≈ taxa comercial que a Wise usa, antes da tarifa)') + (r.date ? ' · ' + dShort(parse(r.date)) : '') : 'Sem cotação — clique em Atualizar ou informe manualmente';
+  const zLbl = { green: '● Abaixo da sua taxa de planejamento', yellow: '● Até 5% acima do planejado', red: '● Mais de 5% acima do planejado', none: 'Defina a taxa de planejamento' };
+  document.getElementById('zoneBadge').innerHTML = `<span class="zone ${p.zone}" ${p.zone==='none'?'style="cursor:pointer" onclick="openSettings()"':''}>${zLbl[p.zone]}</span>`;
+
+  const hist = histSeries(90);
+  const avg90 = hist.length ? hist.reduce((a,b)=>a+b.v,0)/hist.length : 0;
+  const parts = [];
+  if (p.planRate) parts.push(`Planejamento: R$ ${rate4(p.planRate)} (${pct(p.rate/p.planRate-1)})`);
+  if (avg90) parts.push(`Média 90 dias: R$ ${rate4(avg90)} (${pct(p.rate/avg90-1)})`);
+  document.getElementById('rateCompare').textContent = parts.join(' · ');
+
+  // Recommendation
+  const budgetBRL = p.budgetEUR * p.rate;
+  const cushionGap = Math.max(0, p.cushionTarget - p.balance);
+  const surplusBRL = p.availBRL - budgetBRL;
+  let reco = '';
+  if (!p.rate || !s.salaryBRL || !p.budgetEUR) {
+    reco = `<div class="reco none"><h4>Para receber uma recomendação</h4><ul>
+      ${!s.salaryBRL ? '<li>Informe o salário líquido em R$ nas <a href="#" onclick="openSettings();return false">Configurações</a>.</li>' : ''}
+      ${!p.budgetEUR ? '<li>Cadastre seus gastos fixos em € (aba Fixos & Parcelas) e o orçamento variável.</li>' : ''}
+      ${!p.rate ? '<li>Atualize a cotação.</li>' : ''}
+      ${!p.planRate ? `<li>Defina uma taxa de planejamento${avg90 ? ` — sugestão: média 90d + 5% = <b>R$ ${rate4(avg90*1.05)}</b> <a href="#" onclick="setPlanRate(${(avg90*1.05).toFixed(4)});return false">usar</a>` : ''}.</li>` : ''}
+    </ul></div>`;
+  } else if (p.zone === 'green' || p.zone === 'none') {
+    const extraEUR = Math.min(cushionGap, Math.max(0, surplusBRL) / p.rate);
+    reco = `<div class="reco green"><h4>Câmbio favorável — aproveite para adiantar</h4>
+      <ul><li>Converta o orçamento do mês: <b class="num">${eur(p.budgetEUR)}</b> ≈ <b class="num">${brl(budgetBRL)}</b>.</li>
+      ${cushionGap > 0 ? `<li>Reforce o colchão: faltam <b class="num">${eur(cushionGap)}</b> para a meta. Dá para converter mais <b class="num">${eur(extraEUR)}</b> ≈ <b class="num">${brl(extraEUR*p.rate)}</b> com a sobra deste mês.</li>` : '<li>Colchão completo ✓ — a sobra pode ir para reserva/investimento em R$ ou €.</li>'}
+      <li>Pode fazer em uma conversão só.</li></ul></div>`;
+  } else if (p.zone === 'yellow') {
+    reco = `<div class="reco yellow"><h4>Câmbio um pouco acima do plano — converta só o necessário</h4>
+      <ul><li>Converta apenas o orçamento do mês: <b class="num">${eur(p.budgetEUR)}</b> ≈ <b class="num">${brl(budgetBRL)}</b>.</li>
+      <li>Divida em 2 vezes: metade agora (<b class="num">${brl(budgetBRL/2)}</b>) e metade em ~10–15 dias.</li>
+      <li>Não reforce o colchão agora — guarde a sobra em R$ e espere a taxa voltar para R$ ${rate4(p.planRate)} (crie um alerta na Wise).</li></ul></div>`;
+  } else {
+    const usable = Math.max(0, p.balance - p.essentialEUR); // keep at least 1 month of essentials
+    const minEUR = Math.max(0, p.budgetEUR - usable);
+    reco = `<div class="reco red"><h4>Euro caro — use o colchão e converta o mínimo</h4>
+      <ul><li>Mínimo a converter: <b class="num">${eur(minEUR)}</b> ≈ <b class="num">${brl(minEUR*p.rate)}</b> ${usable>0?`(o colchão cobre ${eur(Math.min(usable,p.budgetEUR))}, mantendo 1 mês de fixos intacto)`:'(colchão abaixo de 1 mês de fixos — não dá para esperar)'}.</li>
+      <li>Corte o variável: cada €100 a menos economiza <b class="num">${brl(100*p.rate)}</b> agora.</li>
+      <li>Alerta de taxa na Wise em <b>R$ ${rate4(p.planRate)}</b>; quando bater, recomponha o colchão.</li></ul></div>`;
+  }
+  if (p.rate && s.salaryBRL && p.budgetEUR && surplusBRL < 0) {
+    const cut = -surplusBRL / p.rate;
+    reco += `<div class="reco red" style="margin-top:10px"><h4>⚠ O orçamento não cabe no salário com o câmbio de hoje</h4>Faltam <b class="num">${brl(-surplusBRL)}</b>. Para fechar, reduza <b class="num">${eur(cut)}</b> do variável ou dos fixos — ou cubra com o colchão (${eur(p.balance)} hoje).</div>`;
+  }
+  document.getElementById('recoBox').innerHTML = reco;
+
+  // Plan
+  const margin = p.breakEven && p.rate ? p.breakEven / p.rate - 1 : 0;
+  document.getElementById('planBox').innerHTML = `
+    <div class="kv"><span class="k">Salário líquido</span><span class="v num">${brl(s.salaryBRL)}</span></div>
+    <div class="kv"><span class="k">− Fixos e parcelas em R$</span><span class="v num neg">${brl(p.c.brl)}</span></div>
+    <div class="kv total"><span class="k">Disponível para converter</span><span class="v num">${brl(p.availBRL)}</span></div>
+    <div class="section-title" style="margin-top:14px">Orçamento em euro</div>
+    <div class="kv"><span class="k">Fixos em €</span><span class="v num">${eur(p.c.eurFixed)}</span></div>
+    <div class="kv"><span class="k">Parcelas em €</span><span class="v num">${eur(p.c.eurInst)}</span></div>
+    <div class="kv"><span class="k">Variável estimado <a href="#" onclick="openSettings();return false" style="font-size:12px;color:var(--accent)">editar</a></span><span class="v num">${eur(s.variableEUR)}</span></div>
+    <div class="kv total"><span class="k">Precisa no mês</span><span class="v num">${eur(p.budgetEUR)} <span class="muted" style="font-weight:500">≈ ${brl(p.needBRL)}</span></span></div>
+    <div class="reco none" style="margin-top:14px;padding:13px 15px">
+      <div class="muted" style="font-size:12px;font-weight:600;letter-spacing:.05em">TAXA DE RUPTURA</div>
+      <div style="font-size:22px;font-weight:700;margin-top:2px" class="num">${p.breakEven > 0 ? 'R$ ' + rate4(p.breakEven) : '—'}</div>
+      <div class="muted" style="font-size:12.5px;margin-top:2px">${p.breakEven > 0 && p.rate ? `Seu salário cobre o mês até esse câmbio — folga de <b class="${margin<0.1?'neg':'pos'}">${pct(margin)}</b> sobre a taxa atual.` : 'Preencha salário e orçamento.'}</div>
+    </div>`;
+
+  // Stress
+  if (p.rate && p.budgetEUR) {
+    const sc = [0, .05, .10, .15, .20];
+    document.getElementById('stressTable').innerHTML = `<table><thead><tr><th>Cenário</th><th class="r">Taxa</th><th class="r">Custo do mês</th><th class="r">Sobra</th><th></th></tr></thead><tbody>
+      ${sc.map(x => { const rr = p.rate*(1+x), cost = p.budgetEUR*rr, left = p.availBRL - cost, ratio = p.availBRL ? left / p.availBRL : -1;
+        const chip = left < 0 ? '<span class="ok-chip n">não fecha</span>' : ratio < .1 ? '<span class="ok-chip w">apertado</span>' : '<span class="ok-chip y">ok</span>';
+        return `<tr><td>${x ? 'Euro +' + x*100 + '%' : '<b>Hoje</b>'}</td><td class="r num">${rate4(rr)}</td><td class="r num">${brl(cost)}</td><td class="r num ${left<0?'neg':''}">${brl(left)}</td><td class="r">${chip}</td></tr>`; }).join('')}
+      </tbody></table>`;
+  } else document.getElementById('stressTable').innerHTML = '<div class="empty">Preencha salário, fixos e orçamento variável para simular.</div>';
+
+  // Cushion
+  const cov = p.essentialEUR ? p.balance / p.essentialEUR : 0;
+  const prog = p.cushionTarget ? Math.min(1, Math.max(0, p.balance / p.cushionTarget)) : 0;
+  document.getElementById('cushionBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap">
+      <div><div class="muted" style="font-size:12px;font-weight:600;letter-spacing:.05em">SALDO EM € HOJE (ESTIMADO)</div><div style="font-size:28px;font-weight:700;letter-spacing:-.5px" class="num ${p.balance<0?'neg':''}">${eur(p.balance)}</div></div>
+      <div class="r"><div class="muted" style="font-size:12px">Meta (${s.cushionMonths} meses de fixos)</div><div class="num" style="font-weight:600">${eur(p.cushionTarget)}</div></div>
+    </div>
+    <div class="bigbar"><div style="width:${prog*100}%"></div></div>
+    <div class="muted" style="font-size:12.5px">${p.essentialEUR ? `Cobre <b style="color:var(--text)">${cov.toLocaleString('pt-BR',{maximumFractionDigits:1})} mês(es)</b> de fixos em €. ${p.balance >= p.cushionTarget ? 'Meta atingida ✓' : `Faltam ${eur(p.cushionTarget - p.balance)}.`}` : 'Cadastre fixos em € para calcular a meta.'}</div>
+    <details class="howto"><summary>Como o colchão funciona</summary><ol>
+      <li>Câmbio <b>bom</b> (abaixo da taxa de planejamento): converta o mês + um extra para encher o colchão.</li>
+      <li>Câmbio <b>neutro</b> (até 5% acima): converta só o mês, em 2 vezes.</li>
+      <li>Câmbio <b>ruim</b> (+5%): gaste do colchão e converta o mínimo, sem deixá-lo abaixo de 1 mês.</li>
+      <li>O saldo é estimado a partir do saldo inicial (Configurações) + tudo do Mensal. Confira com a Wise de vez em quando e ajuste o saldo inicial se divergir.</li>
+    </ol></details>`;
+
+  // Conversions
+  const cv = [...data.conversions].sort((a,b) => b.date.localeCompare(a.date));
+  if (cv.length) {
+    const tB = cv.reduce((a,c)=>a+ +c.brl,0), tE = cv.reduce((a,c)=>a+ +c.eur,0);
+    const mo = ym(today), cm = cv.filter(c => c.date.startsWith(mo));
+    const mB = cm.reduce((a,c)=>a+ +c.brl,0), mE = cm.reduce((a,c)=>a+ +c.eur,0);
+    document.getElementById('convTable').innerHTML = `
+      <div class="strip" style="padding:0 10px">
+        <span class="pill">Taxa média geral: <b class="num">R$ ${rate4(tB/tE)}</b></span>
+        ${mE ? `<span class="pill">Este mês: <b class="num">${eur(mE)}</b> por <b class="num">${brl(mB)}</b> (R$ ${rate4(mB/mE)})</span>` : ''}
+        <span class="pill">Total convertido: <b class="num">${eur(tE)}</b></span>
+      </div>
+      <table><thead><tr><th>Data</th><th class="r">R$ enviado</th><th class="r">€ recebido</th><th class="r">Taxa efetiva</th><th class="r hide-sm">Custo vs. comercial</th><th class="hide-sm">Obs.</th><th></th></tr></thead><tbody>
+      ${cv.map(c => { const eff = c.brl / c.eur, mid = midOn(c.date), cost = mid ? eff/mid - 1 : null;
+        return `<tr><td class="num">${dShort(parse(c.date))}/${c.date.slice(2,4)}</td><td class="r num">${brl(c.brl)}</td><td class="r num pos"><b>${eur(c.eur)}</b></td><td class="r num"><b>${rate4(eff)}</b></td>
+        <td class="r num hide-sm">${cost===null?'<span class="faint">—</span>':pct(cost)}</td><td class="hide-sm muted">${esc(c.note||'')}</td>
+        <td><div class="row-actions"><button class="btn btn-sm btn-ghost" onclick="openConv('${c.id}')">Editar</button></div></td></tr>`; }).join('')}
+      </tbody></table>`;
+  } else document.getElementById('convTable').innerHTML = '<div class="empty">Nenhuma conversão registrada.<br>Registre cada envio da Wise: quanto saiu em R$ e quanto chegou em €. Assim você acompanha sua taxa média real.</div>';
+
+  document.getElementById('rangeBtns').innerHTML = [[30,'1M'],[90,'3M'],[180,'6M'],[365,'1A']].map(([d,l]) => `<button class="${chartRange===d?'on':''}" onclick="chartRange=${d};renderCambio()">${l}</button>`).join('');
+  drawChart();
+}
+function setPlanRate(v) { data.settings.planRate = +v; save(); render(); }
+
+/* ═════════════ Rates ═════════════ */
+function histSeries(days) {
+  const from = ymd(addDays(today, -days));
+  return Object.entries(data.history.rates || {}).filter(([d]) => d >= from).sort((a,b)=>a[0].localeCompare(b[0])).map(([d,v]) => ({ d, v }));
+}
+function midOn(dateStr) {
+  const h = data.history.rates || {}; let d = parse(dateStr);
+  for (let i = 0; i < 5; i++) { const k = ymd(d); if (h[k]) return h[k]; d = addDays(d, -1); }
+  return null;
+}
+async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function fetchRates(force = false) {
+  const tStr = ymd(today);
+  if (!force && data.rate.date === tStr && data.history.fetched === tStr) return;
+  if (!force && data.rate.manual && data.rate.date === tStr) return;
+  let ok = false;
+  for (const base of ['https://api.frankfurter.dev/v1', 'https://api.frankfurter.app']) {
+    try {
+      const j = await getJSON(`${base}/latest?base=EUR&symbols=BRL`);
+      if (j?.rates?.BRL) { data.rate = { value: j.rates.BRL, date: j.date || tStr, source: 'ecb', manual: false }; ok = true; }
+      const from = ymd(addDays(today, -400));
+      const h = await getJSON(`${base}/${from}..?base=EUR&symbols=BRL`);
+      if (h?.rates) { const m = {}; Object.entries(h.rates).forEach(([d,o]) => { if (o.BRL) m[d] = o.BRL; }); data.history = { fetched: tStr, rates: m }; }
+      if (ok) break;
+    } catch {}
+  }
+  if (!ok) {
+    try { const j = await getJSON('https://open.er-api.com/v6/latest/EUR'); if (j?.rates?.BRL) { data.rate = { value: j.rates.BRL, date: tStr, source: 'er-api', manual: false }; ok = true; } } catch {}
+  }
+  save(); render();
+  if (!ok && force) alert('Não consegui buscar a cotação agora. Você pode informar a taxa manualmente.');
+}
+function setManualRate() {
+  modal('Taxa manual', `<div class="field"><label>1 EUR em R$</label><input id="mRate" inputmode="decimal" value="${data.rate.value ? String(data.rate.value).replace('.',',') : ''}" placeholder="6,2500"><div class="hint">Use a cotação que aparece no app da Wise. Ela vale até você clicar em “Atualizar”.</div></div>`,
+    () => { const v = numVal(document.getElementById('mRate').value); if (!v) return false; data.rate = { value: v, date: ymd(today), source: 'manual', manual: true }; });
+}
+
+/* ═════════════ Chart ═════════════ */
+function drawChart() {
+  const svg = document.getElementById('chart'), box = document.getElementById('chartBox'), tip = document.getElementById('tooltip');
+  const W = svg.clientWidth || box.clientWidth - 44, H = 230;
+  if (W < 120) return;
+  const series = histSeries(chartRange);
+  if (series.length < 2) { svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--text-faint)" font-size="13">Sem histórico de cotação — clique em “Atualizar” (precisa de internet)</text>`; svg.onmousemove = null; return; }
+  const from = series[0].d;
+  const convs = data.conversions.filter(c => c.date >= from).map(c => ({ d: c.date, v: c.brl / c.eur }));
+  const plan = +data.settings.planRate || 0;
+  const vals = series.map(p => p.v).concat(convs.map(c => c.v)); if (plan) vals.push(plan);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const padv = (hi - lo) * .12 || .05; lo -= padv; hi += padv;
+  const L = 52, R = 14, T = 12, B = 26;
+  const t0 = parse(from).getTime(), t1 = today.getTime();
+  const x = d => L + (parse(d).getTime() - t0) / (t1 - t0 || 1) * (W - L - R);
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const ticks = 4, grid = [];
+  for (let i = 0; i <= ticks; i++) { const v = lo + (hi - lo) * i / ticks; grid.push(`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border-subtle)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--text-faint)">${v.toFixed(2).replace('.',',')}</text>`); }
+  const xl = []; const seen = new Set();
+  series.forEach(p => { const k = p.d.slice(0,7); if (!seen.has(k)) { seen.add(k); if (p.d.slice(8) <= '07' || seen.size === 1) xl.push(p); } });
+  const step = Math.ceil(xl.length / Math.max(1, Math.floor((W-L-R)/70)));
+  const xlab = xl.filter((_,i) => i % step === 0).map(p => `<text x="${x(p.d)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--text-faint)">${MESES[+p.d.slice(5,7)-1]}${p.d.slice(5,7)==='01'?'/'+p.d.slice(2,4):''}</text>`).join('');
+  const path = series.map((p,i) => `${i?'L':'M'}${x(p.d).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+  const planEl = plan ? `<line x1="${L}" x2="${W-R}" y1="${y(plan)}" y2="${y(plan)}" stroke="var(--chart-ref)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-R}" y="${y(plan)-6}" text-anchor="end" font-size="11" font-weight="600" fill="var(--text-muted)">planejamento ${rate4(plan)}</text>` : '';
+  const dots = convs.map(c => `<circle cx="${x(c.d)}" cy="${y(c.v)}" r="5" fill="var(--chart-line)" stroke="var(--surface)" stroke-width="2"/>`).join('');
+  const last = series[series.length-1];
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `${grid.join('')}${xlab}${planEl}<path d="${path}" fill="none" stroke="var(--chart-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}
+    <circle cx="${x(last.d)}" cy="${y(last.v)}" r="4" fill="var(--chart-line)"/>
+    <g id="hover" style="display:none"><line id="hLine" y1="${T}" y2="${H-B}" stroke="var(--text-faint)" stroke-dasharray="2 3"/><circle id="hDot" r="5" fill="var(--chart-line)" stroke="var(--surface)" stroke-width="2"/></g>
+    <rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/>`;
+  const hit = svg.querySelector('#hit'), hov = svg.querySelector('#hover');
+  const move = ev => {
+    const rect = svg.getBoundingClientRect(); const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+    let best = series[0], bd = Infinity; series.forEach(p => { const dd = Math.abs(x(p.d) - px); if (dd < bd) { bd = dd; best = p; } });
+    const cx = x(best.d), cy = y(best.v);
+    hov.style.display = ''; svg.querySelector('#hLine').setAttribute('x1', cx); svg.querySelector('#hLine').setAttribute('x2', cx);
+    svg.querySelector('#hDot').setAttribute('cx', cx); svg.querySelector('#hDot').setAttribute('cy', cy);
+    const conv = data.conversions.find(c => c.date === best.d);
+    tip.innerHTML = `<b>${dShort(parse(best.d))}/${best.d.slice(2,4)}</b> · R$ ${rate4(best.v)}${conv ? `<br>Sua conversão: R$ ${rate4(conv.brl/conv.eur)}` : ''}`;
+    tip.style.left = Math.min(Math.max(cx + 22, 80), W - 40) + 'px'; tip.style.top = (cy) + 'px'; tip.style.opacity = 1;
+  };
+  hit.addEventListener('mousemove', move); hit.addEventListener('touchmove', move, { passive: true });
+  hit.addEventListener('mouseleave', () => { hov.style.display = 'none'; tip.style.opacity = 0; });
+}
+window.addEventListener('resize', () => { if (view === 'cambio') drawChart(); });
+
+/* ═════════════ Modals ═════════════ */
+let modalSave = null;
+function modal(title, body, onSave, extraFoot = '') {
+  document.getElementById('modal').innerHTML = `<div class="modal-head"><h3>${title}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()" aria-label="Fechar">✕</button></div>
+    <div class="modal-body">${body}</div>
+    <div class="modal-foot">${extraFoot}<span class="spacer"></span><button class="btn" onclick="closeModal()">Cancelar</button>${onSave ? '<button class="btn btn-primary" onclick="doSave()">Salvar</button>' : ''}</div>`;
+  modalSave = onSave;
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(() => document.querySelector('#modal input:not([type=hidden])')?.focus(), 50);
+}
+function doSave() { if (modalSave && modalSave() === false) return; save(); closeModal(); render(); }
+function closeModal() { document.getElementById('overlay').classList.remove('open'); modalSave = null; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); if (e.key === 'Enter' && modalSave && e.target.tagName === 'INPUT') doSave(); });
+const val = id => document.getElementById(id).value;
+const catOptions = sel => CATS.map(c => `<option ${c===sel?'selected':''}>${c}</option>`).join('');
+const curSeg = (cur) => `<div class="field"><label>Moeda</label><select id="fCur"><option value="EUR" ${cur!=='BRL'?'selected':''}>€ Euro — pago aqui</option><option value="BRL" ${cur==='BRL'?'selected':''}>R$ Real — pago do Brasil</option></select><div class="hint">Itens em R$ não aparecem no Mensal (em €): eles reduzem o quanto sobra do salário para converter.</div></div>`;
+const numStr = v => v ? String(v).replace('.', ',') : '';
+
+let entryType = 'out';
+function openEntry(id, date) {
+  const e = id ? data.entries.find(x => x.id === id) : null;
+  entryType = e ? e.type : 'out';
+  modal(e ? 'Editar lançamento' : 'Novo lançamento', `
+    <div class="seg"><button id="segOut" onclick="setType('out')">Saída</button><button id="segIn" onclick="setType('in')">Entrada</button></div>
+    <div class="row2"><div class="field"><label>Valor (€)</label><input id="fAmt" inputmode="decimal" placeholder="0,00" value="${numStr(e?.amount)}"></div>
+    <div class="field"><label>Data</label><input id="fDate" type="date" value="${e?.date || date || ymd(today)}"></div></div>
+    <div class="field"><label>Descrição</label><input id="fDesc" placeholder="Albert Heijn, NS, jantar…" value="${esc(e?.desc||'')}"></div>
+    <div class="field"><label>Categoria</label><select id="fCat">${catOptions(e?.cat || 'Mercado')}</select></div>
+    <div class="hint faint" style="font-size:12px">Para receitas vindas do Brasil, use “+ Conversão Wise” na aba Câmbio — ela já entra aqui como entrada em €.</div>`,
+    () => {
+      const amount = numVal(val('fAmt')); if (!amount) return false;
+      const obj = { id: e?.id || uid(), type: entryType, amount, date: val('fDate'), desc: val('fDesc').trim() || (entryType==='in'?'Entrada':'Gasto'), cat: val('fCat') };
+      if (e) Object.assign(e, obj); else data.entries.push(obj);
+    }, e ? `<button class="btn btn-danger" onclick="delItem('entries','${e.id}')">Excluir</button>` : '');
+  setType(entryType);
+}
+function setType(t) { entryType = t; document.getElementById('segOut').className = t==='out'?'on-out':''; document.getElementById('segIn').className = t==='in'?'on-in':''; }
+function delItem(coll, id) { if (!confirm('Excluir este item?')) return; data[coll] = data[coll].filter(x => x.id !== id); save(); closeModal(); render(); }
+
+function openFixed(id) {
+  const f = id ? data.fixed.find(x => x.id === id) : null;
+  modal(f ? 'Editar gasto fixo' : 'Novo gasto fixo', `
+    <div class="field"><label>Nome</label><input id="fName" placeholder="Aluguel, Zorgverzekering, Vodafone…" value="${esc(f?.name||'')}"></div>
+    <div class="row2"><div class="field"><label>Valor mensal</label><input id="fAmt" inputmode="decimal" placeholder="0,00" value="${numStr(f?.amount)}"></div>
+    <div class="field"><label>Dia do vencimento</label><input id="fDay" type="number" min="1" max="31" value="${f?.day || 1}"></div></div>
+    ${curSeg(f?.cur)}
+    <div class="row2"><div class="field"><label>Categoria</label><select id="fCat">${catOptions(f?.cat || 'Moradia')}</select></div>
+    <div class="field"><label>Começa em</label><input id="fSince" type="month" value="${f?.since || ym(today)}"></div></div>
+    ${f ? `<div class="field"><label><input type="checkbox" id="fActive" ${f.active?'checked':''} style="width:auto;margin-right:6px">Ativo</label></div>` : ''}
+    <div class="hint faint" style="font-size:12px">Contas que variam (energia, água)? Cadastre a média e, no Mensal, clique no item para ajustar o valor daquele mês.</div>`,
+    () => {
+      const amount = numVal(val('fAmt')), name = val('fName').trim(); if (!amount || !name) return false;
+      const obj = { id: f?.id || uid(), name, amount, day: Math.min(31, Math.max(1, +val('fDay') || 1)), cur: val('fCur'), cat: val('fCat'), since: val('fSince') || ym(today), active: f ? document.getElementById('fActive').checked : true };
+      if (f) Object.assign(f, obj); else data.fixed.push(obj);
+    }, f ? `<button class="btn btn-danger" onclick="delItem('fixed','${f.id}')">Excluir</button>` : '');
+}
+
+function openOverride(id, month) {
+  const f = data.fixed.find(x => x.id === id); if (!f) return;
+  const k = `${id}|${month}`, ov = data.overrides[k];
+  const [y,m] = month.split('-').map(Number);
+  modal(`${esc(f.name)} · ${MESES[m-1]}/${String(y).slice(2)}`, `
+    <div class="field"><label>Valor neste mês (${f.cur})</label><input id="oAmt" inputmode="decimal" value="${numStr(ov !== undefined ? ov : f.amount)}"><div class="hint">Valor padrão: ${money(f.amount, f.cur)}. Use 0 para pular este mês.</div></div>`,
+    () => { const v = numVal(val('oAmt')); if (Math.abs(v - f.amount) < 0.005) delete data.overrides[k]; else data.overrides[k] = v; },
+    `<button class="btn btn-sm" onclick="closeModal();openFixed('${id}')">Editar fixo</button>${ov !== undefined ? `<button class="btn btn-sm" onclick="delete data.overrides['${k}'];save();closeModal();render()">Voltar ao padrão</button>` : ''}`);
+}
+
+function openInst(id) {
+  const p = id ? data.installments.find(x => x.id === id) : null;
+  modal(p ? 'Editar parcela' : 'Nova compra parcelada', `
+    <div class="field"><label>Descrição</label><input id="fName" placeholder="Notebook, passagem, Coolblue…" value="${esc(p?.name||'')}"></div>
+    <div class="row2"><div class="field"><label>Valor da parcela</label><input id="fAmt" inputmode="decimal" placeholder="0,00" value="${numStr(p?.amount)}"></div>
+    <div class="field"><label>Nº de parcelas</label><input id="fTotal" type="number" min="1" max="120" value="${p?.total || 10}"></div></div>
+    <div class="row2"><div class="field"><label>Mês da 1ª parcela</label><input id="fStart" type="month" value="${p?.startMonth || ym(today)}"></div>
+    <div class="field"><label>Dia do vencimento</label><input id="fDay" type="number" min="1" max="31" value="${p?.day || 10}"></div></div>
+    ${curSeg(p?.cur || 'BRL')}
+    <div class="field"><label>Categoria</label><select id="fCat">${catOptions(p?.cat || 'Compras')}</select></div>
+    <div class="hint faint" style="font-size:12px">Já começou a pagar? Coloque o mês da 1ª parcela no passado — o progresso é calculado sozinho.</div>`,
+    () => {
+      const amount = numVal(val('fAmt')), name = val('fName').trim(); if (!amount || !name) return false;
+      const obj = { id: p?.id || uid(), name, amount, total: Math.max(1, +val('fTotal') || 1), startMonth: val('fStart') || ym(today), day: Math.min(31, Math.max(1, +val('fDay') || 1)), cur: val('fCur'), cat: val('fCat') };
+      if (p) Object.assign(p, obj); else data.installments.push(obj);
+    }, p ? `<button class="btn btn-danger" onclick="delItem('installments','${p.id}')">Excluir</button>` : '');
+}
+
+function openConv(id) {
+  const c = id ? data.conversions.find(x => x.id === id) : null;
+  modal(c ? 'Editar conversão' : 'Nova conversão Wise', `
+    <div class="field"><label>Data</label><input id="cDate" type="date" value="${c?.date || ymd(today)}"></div>
+    <div class="row2"><div class="field"><label>R$ enviado (total pago)</label><input id="cBrl" inputmode="decimal" placeholder="0,00" value="${numStr(c?.brl)}" oninput="convPreview()"></div>
+    <div class="field"><label>€ recebido</label><input id="cEur" inputmode="decimal" placeholder="0,00" value="${numStr(c?.eur)}" oninput="convPreview()"></div></div>
+    <div class="reco none" style="padding:11px 14px;margin-bottom:13px" id="convPrev"></div>
+    <div class="field"><label>Observação</label><input id="cNote" placeholder="ex.: 1ª metade de nov" value="${esc(c?.note||'')}"></div>
+    <div class="hint faint" style="font-size:12px">Use o valor total debitado em R$ (com tarifa e IOF) e o que de fato caiu em €. Assim a taxa efetiva mostra o custo real.</div>`,
+    () => {
+      const brlV = numVal(val('cBrl')), eurV = numVal(val('cEur')); if (!brlV || !eurV) return false;
+      const obj = { id: c?.id || uid(), date: val('cDate'), brl: brlV, eur: eurV, note: val('cNote').trim() };
+      if (c) Object.assign(c, obj); else data.conversions.push(obj);
+    }, c ? `<button class="btn btn-danger" onclick="delItem('conversions','${c.id}')">Excluir</button>` : '');
+  convPreview();
+}
+function convPreview() {
+  const b = numVal(val('cBrl')), e = numVal(val('cEur')), el = document.getElementById('convPrev');
+  const mid = midOn(val('cDate')) || data.rate.value;
+  if (b && e) { const eff = b/e; el.innerHTML = `Taxa efetiva: <b class="num">R$ ${rate4(eff)}</b>${mid ? ` · custo total vs. comercial: <b>${pct(eff/mid-1)}</b>` : ''}`; }
+  else el.innerHTML = `<span class="muted">Preencha os dois valores para ver a taxa efetiva.</span>`;
+}
+
+function openSettings() {
+  const s = data.settings;
+  modal('Configurações', `
+    <div class="section-title" style="margin-top:4px">Renda</div>
+    <div class="row2"><div class="field"><label>Salário líquido (R$)</label><input id="sSal" inputmode="decimal" value="${numStr(s.salaryBRL)}" placeholder="0,00"></div>
+    <div class="field"><label>Dia que cai</label><input id="sSalDay" type="number" min="1" max="31" value="${s.salaryDay}"></div></div>
+    <div class="section-title">Câmbio</div>
+    <div class="row2"><div class="field"><label>Taxa de planejamento (R$/€)</label><input id="sPlan" inputmode="decimal" value="${numStr(s.planRate)}" placeholder="6,40"></div>
+    <div class="field"><label>Colchão (meses de fixos)</label><input id="sCush" type="number" min="0" max="12" value="${s.cushionMonths}"></div></div>
+    <div class="hint" style="margin:-6px 0 12px">A taxa de planejamento é o câmbio “pessimista” com que você monta o orçamento. Regra prática: média dos últimos 3 meses + 5%. Revise a cada 3 meses.</div>
+    <div class="field"><label>Orçamento variável por mês (€)</label><input id="sVar" inputmode="decimal" value="${numStr(s.variableEUR)}" placeholder="600"><div class="hint">Mercado, transporte, lazer, restaurantes — tudo que não é fixo.</div></div>
+    <div class="section-title">Mensal</div>
+    <div class="row2"><div class="field"><label>Ciclo começa no dia</label><input id="sCycle" type="number" min="1" max="28" value="${s.cycleStart}"></div><div></div></div>
+    <div class="row2"><div class="field"><label>Saldo inicial na Wise (€)</label><input id="sBal" inputmode="decimal" value="${numStr(s.initialBalance)}" placeholder="0,00"></div>
+    <div class="field"><label>Na data</label><input id="sBalDate" type="date" value="${s.initialDate}"></div></div>
+    <div class="hint" style="margin:-6px 0 12px">Ponto de partida do saldo. Se o saldo estimado divergir da Wise, atualize aqui com o valor real e a data de hoje.</div>
+    <div class="section-title">Backup</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="exportData()">Exportar JSON</button><label class="btn btn-sm" style="cursor:pointer">Importar JSON<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label></div>
+    <div class="hint" style="margin-top:6px">Os dados ficam só neste navegador. Exporte um backup de vez em quando.</div>`,
+    () => {
+      Object.assign(s, { salaryBRL: numVal(val('sSal')), salaryDay: +val('sSalDay') || 1, planRate: numVal(val('sPlan')), cushionMonths: +val('sCush') || 0,
+        variableEUR: numVal(val('sVar')), cycleStart: Math.min(28, Math.max(1, +val('sCycle') || 1)), initialBalance: numVal(val('sBal')), initialDate: val('sBalDate') || s.initialDate });
+    });
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `financas-nl-${ymd(today)}.json`; a.click();
+}
+function importData(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); if (!j.settings) throw 0; data = Object.assign(defaults(), j); save(); closeModal(); render(); } catch { alert('Arquivo inválido.'); } };
+  r.readAsText(f);
+}
+
+/* ═════════════ Boot ═════════════ */
+render();
+fetchRates();
+</script>
+</body>
+</html>
