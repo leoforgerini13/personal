@@ -522,7 +522,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const numIn = v => { const n = parseFloat(String(v).replace(/\./g,'').replace(',','.')); return isNaN(n) ? 0 : n; };
 const numVal = v => { if (typeof v === 'number') return v; const s = String(v).trim(); return s.includes(',') ? numIn(s) : (parseFloat(s) || 0); };
 
-const CATS = ['Moradia','Mercado','Transporte','Saúde','Restaurantes','Lazer','Assinaturas','Compras','Educação','Viagem','Contas','Outros'];
+const CATS = ['Moradia','Mercado','Transporte','Saúde','Restaurantes','Lazer','Assinaturas','Compras','Pet','Educação','Viagem','Contas','Outros'];
 
 /* ═════════════ Divisão da casa & cotação ═════════════ */
 const partner = () => (data.settings.partnerName || '').trim() || 'parceira';
