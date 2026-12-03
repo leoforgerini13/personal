@@ -677,13 +677,16 @@ function renderMensal() {
   const evs = events(sS, eS);
   const inE = totalOf(evs,'in'), outE = totalOf(evs,'out');
   const carry = balanceAt(sS);
-  const final = carry + inE - outE;
+  // reserva e ajustes não são entrada/saída, mas mexem no saldo do mês: o saldo final fica sempre fora da reserva
+  const resNet = evs.filter(e => e.kind === 'reserve').reduce((a, e) => a + (e.type === 'out' ? e.amount : -e.amount), 0);
+  const adjNet = evs.filter(e => e.kind === 'adjust').reduce((a, e) => a + (e.type === 'in' ? e.amount : -e.amount), 0);
+  const final = carry + inE - outE - resNet + adjNet;
   const brlOut = totalOf(evs,'out','BRL');
 
   document.getElementById('mensalCards').innerHTML = `
     <div class="card"><div class="card-label">Entradas do ciclo</div><div class="card-value pos num">${eur(inE)}</div><div class="card-foot">${evs.filter(e=>e.kind==='conv').length} conversão(ões) Wise</div></div>
     <div class="card"><div class="card-label">Saídas do ciclo</div><div class="card-value neg num">${eur(outE)}</div><div class="card-foot">${eur(totalOf(evs.filter(e=>e.kind==='fixed'||e.kind==='inst'),'out'))} em fixos/parcelas</div></div>
-    <div class="card"><div class="card-label">Saldo final</div><div class="card-value ${final<0?'neg':'pos'} num">${eur(final)}</div><div class="card-foot">inclui ${eur(carry)} do mês anterior · reserva à parte</div></div>`;
+    <div class="card"><div class="card-label">Saldo final</div><div class="card-value ${final<0?'neg':'pos'} num">${eur(final)}</div><div class="card-foot">inclui ${eur(carry)} do mês anterior${resNet ? ` · ${eur(Math.abs(resNet))} ${resNet > 0 ? 'guardado na' : 'retirado da'} reserva` : ''}${adjNet ? ` · ajuste ${eur(adjNet)}` : ''} · reserva fora da soma</div></div>`;
 
   const p = plan();
   document.getElementById('mensalStrip').innerHTML = `
